@@ -1,0 +1,11 @@
+node_modules/
+outputs/
+uploads/
+work/
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+.DS_Store
+Thumbs.db

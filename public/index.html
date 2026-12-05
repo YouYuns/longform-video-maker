@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>무료 AI 롱폼 영상 제작기</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #181c26;
+      --panel-2: #202636;
+      --border: #2c3448;
+      --text: #eef2ff;
+      --muted: #9aa5be;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #171c2b 0%, #1d2238 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .badge {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 24px auto;
+      padding: 0 20px 60px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    textarea, input[type="text"], select {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus, input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 250px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    .script-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #7c3aed);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(99, 102, 241, 0.42);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #283044;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12.5px;
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 16px;
+      border-radius: 12px;
+    }
+
+    .dropzone {
+      border: 2px dashed #3b4664;
+      border-radius: 12px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: rgba(32, 38, 54, 0.55);
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.08);
+    }
+
+    .dropzone p {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .dropzone span {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .img-item {
+      position: relative;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0d1018;
+      aspect-ratio: 16 / 9;
+      cursor: grab;
+    }
+
+    .img-item.dragging {
+      opacity: 0.4;
+      border-color: var(--accent);
+    }
+
+    .img-item.drag-target {
+      outline: 2px solid var(--green);
+      transform: scale(1.03);
+    }
+
+    .img-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .img-idx {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      background: rgba(0,0,0,0.82);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+
+    .img-idx:hover {
+      background: var(--accent);
+    }
+
+    .img-del {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(239, 68, 68, 0.9);
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .img-move-bar {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      right: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .img-move-btn {
+      border: none;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.78);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 6px;
+      cursor: pointer;
+    }
+
+    .img-move-btn:hover {
+      background: var(--accent);
+    }
+
+    .img-replace-btn {
+      background: rgba(99, 102, 241, 0.9);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .inline-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .inline-row select { flex: 1; }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .range-val {
+      min-width: 48px;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--panel-2);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .progress-box {
+      display: none;
+      margin-top: 16px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .progress-box.show { display: block; }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #101420;
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #10b981);
+      transition: width 0.35s ease;
+    }
+
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 16px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .result-box.show { display: block; }
+
+    video {
+      width: 100%;
+      border-radius: 10px;
+      background: #000;
+      margin-top: 10px;
+      max-height: 300px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .history-name {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 220px;
+    }
+
+    .history-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .tip-box {
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #c7d2fe;
+      margin-top: 10px;
+    }
+
+    .error-msg {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .error-msg.show { display: block; }
+
+    .sub-preview-wrap {
+      margin-top: 12px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: linear-gradient(160deg, #162033 0%, #2b3a55 60%, #111827 100%);
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+    }
+
+    .sub-preview-label {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.55);
+      background: rgba(0, 0, 0, 0.4);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .sub-preview-text {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: pre-line;
+      max-width: 88%;
+      border-radius: 4px;
+      transition: bottom 0.08s, font-size 0.08s;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .checkbox-row input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+    }
+
+    .file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🎬</div>
+      <div>
+        <h1>무료 AI 롱폼 영상 제작기</h1>
+        <p>구독료 0원 · 워터마크 없음 · 글자수/시간 무제한</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="badge">● 100% 무료 로컬 실행</span>
+      <button class="btn btn-secondary btn-sm" id="openFolderBtn">📂 저장 폴더 열기</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 왼쪽: 대본 + 이미지 + BGM -->
+    <div>
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="step-num">1</span> 대본 입력 (글자수 무제한)</div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-secondary btn-sm" id="loadSampleBtn">✨ 1816년 샘플 대본 넣기</button>
+            <button class="btn btn-secondary btn-sm" id="clearScriptBtn">지우기</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="projectTitle">영상 파일 이름 (선택)</label>
+          <input type="text" id="projectTitle" placeholder="예: 1816년_여름이_없었던_해" />
+        </div>
+        <textarea id="scriptInput" placeholder="여기에 10분~30분짜리 대본을 그대로 붙여넣으세요.&#10;&#10;빈 줄(엔터 두 번)로 문단을 나누면 말 사이 쉬는 호흡이 자연스럽게 들어가고, 장면 전환도 깔끔해집니다."></textarea>
+        <div class="script-meta">
+          <span id="charCount">0자 · 예상 길이 약 0분 0초</span>
+          <span>💡 10분 롱폼 권장 분량: 약 4,000 ~ 5,000자</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="step-num">2</span> 장면 그림 · 짧은 영상 넣기 (JPG / PNG / MP4)</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" id="sortByTimeBtn">⏱ 다운받은 시간순 정렬</button>
+            <button class="btn btn-secondary btn-sm" id="useDemoImagesBtn">🎨 샘플 그림 자동 생성</button>
+            <button class="btn btn-secondary btn-sm" id="clearImagesBtn">모두 삭제</button>
+          </div>
+        </div>
+
+        <div class="dropzone" id="imageDropzone">
+          <p>여기를 클릭하거나 그림(JPG/PNG) · 짧은 영상(MP4)을 끌어다 놓으세요</p>
+          <span>먼저 사진 15장을 한꺼번에 넣은 뒤, 영상으로 바꿀 카드의 <strong>[🔄교체]</strong> 버튼만 누르세요!</span>
+          <input type="file" id="imageFileInput" accept="image/*,video/*,.mp4,.mov,.webm,.mkv,.m4v" multiple hidden />
+          <input type="file" id="replaceFileInput" accept="image/*,video/*,.mp4,.mov,.webm,.mkv,.m4v" hidden />
+        </div>
+
+        <div class="image-grid" id="imagePreviewGrid"></div>
+
+        <div class="tip-box" id="imageHintBox">
+          💡 그림을 <strong>10~25장</strong> 넣으면 10분 롱폼 내내 화면이 자연스럽게 바뀌며 천천히 확대/축소(줌인·아웃) 효과가 적용됩니다. 그림이 아직 없다면 위의 <strong>[샘플 그림 자동 생성]</strong>을 눌러 바로 테스트해 보세요!
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="step-num">3</span> 배경음악 (BGM, 선택 사항)</div>
+        </div>
+        <div class="inline-row" style="margin-bottom:10px;">
+          <input type="file" id="bgmInput" accept="audio/*" style="flex:1;" />
+          <button class="btn btn-secondary btn-sm" id="clearBgmBtn">해제</button>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>배경음악 크기 (목소리보다 작게 10~18% 추천)</label>
+          <div class="range-row">
+            <input type="range" id="bgmVolume" min="0" max="40" value="14" />
+            <span class="range-val" id="bgmVolumeVal">14%</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 오른쪽: 목소리 + 영상/자막 설정 + 실행 -->
+    <div>
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="step-num">4</span> 목소리 선택</div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-mode="tts" id="tabTts">🤖 무료 AI 성우 (무제한)</button>
+          <button class="tab-btn" data-mode="custom" id="tabCustom">🎙️ 내 목소리 녹음 파일</button>
+        </div>
+
+        <div id="ttsPanel">
+          <div class="form-group">
+            <label for="voiceSelect">AI 성우 선택</label>
+            <div class="inline-row">
+              <select id="voiceSelect"></select>
+              <button class="btn btn-secondary btn-sm" id="previewVoiceBtn">▶ 미리듣기</button>
+            </div>
+            <audio id="previewAudio" style="width:100%; margin-top:8px; display:none;" controls></audio>
+          </div>
+
+          <div class="form-group">
+            <label>말하기 속도 (야담·수면용은 -5% ~ -10% 추천)</label>
+            <div class="range-row">
+              <input type="range" id="rateRange" min="-25" max="25" value="-3" />
+              <span class="range-val" id="rateVal">-3%</span>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label>목소리 톤 (낮추면 차분·중후한 느낌)</label>
+            <div class="range-row">
+              <input type="range" id="pitchRange" min="-12" max="12" value="-2" />
+              <span class="range-val" id="pitchVal">-2Hz</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="customAudioPanel" style="display:none;">
+          <div class="form-group" style="margin-bottom:6px;">
+            <label>직접 녹음한 음성 파일 (MP3 / WAV / M4A)</label>
+            <input type="file" id="customAudioInput" accept="audio/*" />
+          </div>
+          <div class="tip-box">
+            🎙️ 휴대폰으로 직접 녹음한 목소리를 쓰면 유튜브 수익창출 심사 통과율이 가장 높습니다! 대본을 함께 넣어두면 길이에 맞춰 자막도 자동 배치됩니다.
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="step-num">5</span> 영상 & 자막 설정</div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="aspectSelect">화면 비율</label>
+            <select id="aspectSelect">
+              <option value="16:9" selected>유튜브 롱폼 (가로 16:9)</option>
+              <option value="9:16">쇼츠 (세로 9:16)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="qualitySelect">화질 / 속도</label>
+            <select id="qualitySelect">
+              <option value="1080p" selected>풀HD 1080p (추천)</option>
+              <option value="720p">HD 720p (초고속 렌더링)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="motionSelect">화면 움직임 효과</label>
+          <select id="motionSelect">
+            <option value="kenburns" selected>부드러운 줌인 / 줌아웃 (다큐·이야기 추천)</option>
+            <option value="static">정지 화면 + 페이드 전환 (가장 빠름)</option>
+          </select>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="subtitleEnabled" checked />
+          한글 자막 자동 넣기
+        </label>
+
+        <div id="subtitleOptions">
+          <div class="form-group">
+            <label for="subtitleStyle">자막 스타일</label>
+            <select id="subtitleStyle">
+              <option value="box" selected>다큐 스타일 (반투명 검정 배경)</option>
+              <option value="outline">깔끔한 흰 글씨 + 검정 테두리</option>
+              <option value="yellow">노란 강조 글씨 + 검정 테두리</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>자막 크기 (기본 90 · 모바일/시니어 모두 잘 보이는 시원한 크기)</label>
+            <div class="range-row">
+              <input type="range" id="subtitleFontSize" min="50" max="130" value="90" />
+              <span class="range-val" id="subtitleFontSizeVal">90</span>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label>자막 위치 · 아래에서 위로 올리기 (기본 150 · 유튜브 재생바 위)</label>
+            <div class="range-row">
+              <input type="range" id="subtitleMarginV" min="20" max="420" value="150" />
+              <span class="range-val" id="subtitleMarginVVal">150</span>
+            </div>
+          </div>
+
+          <div class="sub-preview-wrap" id="subPreviewWrap">
+            <span class="sub-preview-label">실시간 자막 위치 · 크기 미리보기</span>
+            <div class="sub-preview-text" id="subPreviewText">새벽 2시에 이유 없이 깨는 게
+사실은 정상이었습니다.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <button class="btn btn-primary btn-full" id="generateBtn">🎬 롱폼 MP4 영상 통째로 만들기</button>
+
+        <div class="error-msg" id="errorMsg"></div>
+
+        <div class="progress-box" id="progressBox">
+          <div class="progress-text">
+            <strong id="progressStage">준비 중...</strong>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBar"></div>
+          </div>
+          <div style="font-size:12.5px; color:var(--muted);" id="progressDetail">잠시만 기다려 주세요.</div>
+        </div>
+
+        <div class="result-box" id="resultBox">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong>✅ 영상 완성!</strong>
+            <div style="display:flex; gap:6px;">
+              <a class="btn btn-secondary btn-sm" id="downloadLink" download>⬇ 다운로드</a>
+              <button class="btn btn-secondary btn-sm" id="resultOpenFolderBtn">📂 폴더 열기</button>
+            </div>
+          </div>
+          <video id="resultVideo" controls></video>
+          <div style="font-size:12px; color:var(--muted); margin-top:8px;" id="resultMeta"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">📁 내가 만든 영상 목록</div>
+          <button class="btn btn-secondary btn-sm" id="refreshHistoryBtn">새로고침</button>
+        </div>
+        <div class="history-list" id="historyList">
+          <div style="font-size:13px; color:var(--muted);">아직 만든 영상이 없습니다.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const SAMPLE_SCRIPT = `상상해 보십시오. 달력은 분명 한여름인 6월과 7월을 가리키고 있습니다.
+그런데 아침에 창문을 열어보니, 초록빛이어야 할 들판 위로 하얀 눈이 수북이 쌓여 있습니다.
+하늘은 대낮인데도 안개가 낀 듯 어둡고, 낮 동안 붉고 기괴한 빛을 띱니다.
+
+공상과학 영화 속 이야기가 아닙니다.
+불과 200여 년 전인 1816년, 실제로 우리 지구에서 벌어졌던 일입니다.
+역사학자들은 이 해를 '여름이 없었던 해'라고 부릅니다.
+
+원인은 지구 반대편에 있었습니다.
+1815년 4월, 인도네시아의 탐보라 화산이 인류 역사상 최대 규모 중 하나로 대폭발을 일으킨 것입니다.
+엄청난 화산재가 성층권까지 치솟아 지구 전체를 뒤덮었고, 태양빛이 차단되면서 이듬해 여름이 통째로 사라져 버렸습니다.
+
+하지만 놀랍게도, 이 끔찍한 어둠 속에서 우리가 오늘날까지 사랑하는 유명한 괴물 소설 프랑켄슈타인과, 일상 속 탈것인 자전거가 탄생했습니다.
+그리고 같은 해, 조선 순조 16년의 실록에도 전국적인 흉작과 백성들의 고통이 생생하게 기록되어 있습니다.`;
+
+    let selectedImages = [];
+    let useDemoImages = false;
+    let voiceMode = "tts";
+    let pollTimer = null;
+    let replaceTargetIdx = -1;
+
+    function isVideoClientFile(file) {
+      return (
+        (file.type && file.type.startsWith("video/")) ||
+        /\.(mp4|mov|webm|mkv|m4v|avi)$/i.test(file.name || "")
+      );
+    }
+
+    function isAcceptedMediaFile(file) {
+      return (
+        (file.type && (file.type.startsWith("image/") || file.type.startsWith("video/"))) ||
+        /\.(jpg|jpeg|png|webp|gif|bmp|mp4|mov|webm|mkv|m4v|avi)$/i.test(file.name || "")
+      );
+    }
+
+    const scriptInput = document.getElementById("scriptInput");
+    const charCount = document.getElementById("charCount");
+    const imageDropzone = document.getElementById("imageDropzone");
+    const imageFileInput = document.getElementById("imageFileInput");
+    const imagePreviewGrid = document.getElementById("imagePreviewGrid");
+    const imageHintBox = document.getElementById("imageHintBox");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const rateRange = document.getElementById("rateRange");
+    const rateVal = document.getElementById("rateVal");
+    const pitchRange = document.getElementById("pitchRange");
+    const pitchVal = document.getElementById("pitchVal");
+    const bgmVolume = document.getElementById("bgmVolume");
+    const bgmVolumeVal = document.getElementById("bgmVolumeVal");
+    const subtitleEnabled = document.getElementById("subtitleEnabled");
+    const subtitleOptions = document.getElementById("subtitleOptions");
+    const subtitleStyleEl = document.getElementById("subtitleStyle");
+    const subtitleFontSizeEl = document.getElementById("subtitleFontSize");
+    const subtitleFontSizeVal = document.getElementById("subtitleFontSizeVal");
+    const subtitleMarginVEl = document.getElementById("subtitleMarginV");
+    const subtitleMarginVVal = document.getElementById("subtitleMarginVVal");
+    const subPreviewWrap = document.getElementById("subPreviewWrap");
+    const subPreviewText = document.getElementById("subPreviewText");
+    const aspectSelect = document.getElementById("aspectSelect");
+
+    function updateSubtitlePreview() {
+      const size = Number(subtitleFontSizeEl.value);
+      const marginV = Number(subtitleMarginVEl.value);
+      const style = subtitleStyleEl.value;
+      const isVertical = aspectSelect.value === "9:16";
+
+      subtitleFontSizeVal.textContent = size;
+      subtitleMarginVVal.textContent = marginV;
+
+      subPreviewWrap.style.aspectRatio = isVertical ? "9 / 16" : "16 / 9";
+      subPreviewWrap.style.maxWidth = isVertical ? "220px" : "100%";
+      subPreviewWrap.style.margin = isVertical ? "12px auto 0" : "12px 0 0";
+
+      const boxHeight = subPreviewWrap.clientHeight || 200;
+      const refHeight = isVertical ? 1920 : 1080;
+      const ratio = boxHeight / refHeight;
+
+      subPreviewText.style.fontSize = Math.max(9, Math.round(size * ratio)) + "px";
+      subPreviewText.style.bottom = Math.round(marginV * ratio) + "px";
+
+      if (style === "box") {
+        subPreviewText.style.color = "#ffffff";
+        subPreviewText.style.background = "rgba(0, 0, 0, 0.65)";
+        subPreviewText.style.padding = "3px 8px";
+        subPreviewText.style.textShadow = "none";
+      } else if (style === "yellow") {
+        subPreviewText.style.color = "#ffe648";
+        subPreviewText.style.background = "transparent";
+        subPreviewText.style.padding = "0";
+        subPreviewText.style.textShadow = "0 1px 4px #000, 0 0 2px #000";
+      } else {
+        subPreviewText.style.color = "#ffffff";
+        subPreviewText.style.background = "transparent";
+        subPreviewText.style.padding = "0";
+        subPreviewText.style.textShadow = "0 1px 4px #000, 0 0 2px #000";
+      }
+    }
+
+    subtitleFontSizeEl.addEventListener("input", updateSubtitlePreview);
+    subtitleMarginVEl.addEventListener("input", updateSubtitlePreview);
+    subtitleStyleEl.addEventListener("change", updateSubtitlePreview);
+    aspectSelect.addEventListener("change", updateSubtitlePreview);
+    window.addEventListener("resize", updateSubtitlePreview);
+    const generateBtn = document.getElementById("generateBtn");
+    const errorMsg = document.getElementById("errorMsg");
+    const progressBox = document.getElementById("progressBox");
+    const progressStage = document.getElementById("progressStage");
+    const progressPercent = document.getElementById("progressPercent");
+    const progressBar = document.getElementById("progressBar");
+    const progressDetail = document.getElementById("progressDetail");
+    const resultBox = document.getElementById("resultBox");
+    const resultVideo = document.getElementById("resultVideo");
+    const downloadLink = document.getElementById("downloadLink");
+    const resultMeta = document.getElementById("resultMeta");
+
+    function countScriptScenes(text) {
+      const normalized = text.replace(/\r\n/g, "\n").trim();
+      if (!normalized) return 0;
+      if (!/^\s*---+\s*$/m.test(normalized)) return 0;
+      return normalized.split(/^\s*---+\s*$/m).map((b) => b.trim()).filter(Boolean).length;
+    }
+
+    function updateCharCount() {
+      const text = scriptInput.value.trim();
+      const len = text.length;
+      const estSec = Math.round(len / 6.0);
+      const mins = Math.floor(estSec / 60);
+      const secs = estSec % 60;
+      const sc = countScriptScenes(text);
+      const sceneNote = sc > 1 ? ` · 장면 구분(---): ${sc}개` : "";
+      charCount.textContent = `${len.toLocaleString()}자 · 예상 길이 약 ${mins}분 ${secs}초${sceneNote}`;
+      updateMatchHint();
+    }
+
+    function updateMatchHint() {
+      if (useDemoImages || selectedImages.length === 0) return;
+      const sc = countScriptScenes(scriptInput.value);
+      if (sc > 1 && sc === selectedImages.length) {
+        imageHintBox.innerHTML = `✅ <strong>완벽 매칭!</strong> 대본 장면 <strong>${sc}개</strong>와 파일 <strong>${selectedImages.length}개</strong>가 1:1로 정확히 동기화됩니다!`;
+      } else if (sc > 1) {
+        imageHintBox.innerHTML = `💡 대본 장면은 <strong>${sc}개</strong>, 넣은 파일은 <strong>${selectedImages.length}개</strong>입니다. 개수를 맞추면 대사에 맞춰 장면이 1:1로 바뀝니다.`;
+      } else {
+        imageHintBox.innerHTML = `✅ 총 <strong>${selectedImages.length}개</strong>가 <strong>저장한 시간순</strong>으로 배치되었습니다. (대본에 <code>---</code>를 넣으면 대사에 맞춰 1:1 정확 전환됩니다)`;
+      }
+    }
+
+    scriptInput.addEventListener("input", updateCharCount);
+
+    document.getElementById("loadSampleBtn").addEventListener("click", () => {
+      scriptInput.value = SAMPLE_SCRIPT;
+      document.getElementById("projectTitle").value = "1816년_여름이_없었던_해_샘플";
+      updateCharCount();
+    });
+
+    document.getElementById("clearScriptBtn").addEventListener("click", () => {
+      scriptInput.value = "";
+      updateCharCount();
+    });
+
+    // 슬라이더 값 표시
+    rateRange.addEventListener("input", () => {
+      const v = Number(rateRange.value);
+      rateVal.textContent = (v >= 0 ? "+" : "") + v + "%";
+    });
+    pitchRange.addEventListener("input", () => {
+      const v = Number(pitchRange.value);
+      pitchVal.textContent = (v >= 0 ? "+" : "") + v + "Hz";
+    });
+    bgmVolume.addEventListener("input", () => {
+      bgmVolumeVal.textContent = bgmVolume.value + "%";
+    });
+
+    subtitleEnabled.addEventListener("change", () => {
+      subtitleOptions.style.opacity = subtitleEnabled.checked ? "1" : "0.4";
+      subtitleOptions.style.pointerEvents = subtitleEnabled.checked ? "auto" : "none";
+    });
+
+    // 목소리 탭 전환
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        voiceMode = btn.dataset.mode;
+        document.getElementById("ttsPanel").style.display = voiceMode === "tts" ? "block" : "none";
+        document.getElementById("customAudioPanel").style.display = voiceMode === "custom" ? "block" : "none";
+      });
+    });
+
+    const replaceFileInput = document.getElementById("replaceFileInput");
+
+    replaceFileInput.addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f && isAcceptedMediaFile(f) && replaceTargetIdx >= 0 && replaceTargetIdx < selectedImages.length) {
+        selectedImages[replaceTargetIdx] = f;
+        renderImagePreviews();
+      }
+      replaceTargetIdx = -1;
+      replaceFileInput.value = "";
+    });
+
+    // 이미지 + 짧은 영상(MP4 등) 선택 & 드래그앤드롭 (기본: 다운받은 시간순 정렬!)
+    function addFiles(fileList) {
+      const incoming = Array.from(fileList).filter(isAcceptedMediaFile);
+      incoming.sort((a, b) => a.lastModified - b.lastModified);
+      if (incoming.length > 0) {
+        useDemoImages = false;
+        selectedImages = selectedImages.concat(incoming);
+        renderImagePreviews();
+      }
+    }
+
+    let dragFromIdx = -1;
+
+    function moveItemTo(fromIdx, toIdx) {
+      if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || toIdx >= selectedImages.length) return;
+      const [moved] = selectedImages.splice(fromIdx, 1);
+      selectedImages.splice(toIdx, 0, moved);
+      renderImagePreviews();
+    }
+
+    function renderImagePreviews() {
+      imagePreviewGrid.innerHTML = "";
+      if (useDemoImages) {
+        imageHintBox.innerHTML = "✅ <strong>샘플 다큐 배경 그림 4장</strong>이 자동 생성되어 적용됩니다. (직접 그림을 넣으면 샘플은 해제됩니다)";
+        return;
+      }
+      if (selectedImages.length === 0) {
+        imageHintBox.innerHTML = "💡 남은 사진들을 먼저 넣고, MP4 영상을 추가로 넣은 뒤 <strong>카드를 마우스로 끌어다 놓거나</strong> 왼쪽 위 <strong>번호를 클릭해 원하는 번호(예: 1, 8, 14)로 바로 이동</strong>하세요!";
+        return;
+      }
+      updateMatchHint();
+
+      selectedImages.forEach((file, idx) => {
+        const div = document.createElement("div");
+        div.className = "img-item";
+        div.draggable = true;
+        div.title = file.name + " (드래그해서 순서 변경 가능)";
+
+        div.addEventListener("dragstart", () => {
+          dragFromIdx = idx;
+          div.classList.add("dragging");
+        });
+        div.addEventListener("dragend", () => {
+          dragFromIdx = -1;
+          div.classList.remove("dragging");
+          document.querySelectorAll(".img-item.drag-target").forEach((el) => el.classList.remove("drag-target"));
+        });
+        div.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          if (dragFromIdx !== -1 && dragFromIdx !== idx) {
+            div.classList.add("drag-target");
+          }
+        });
+        div.addEventListener("dragleave", () => {
+          div.classList.remove("drag-target");
+        });
+        div.addEventListener("drop", (e) => {
+          e.preventDefault();
+          div.classList.remove("drag-target");
+          if (dragFromIdx !== -1 && dragFromIdx !== idx) {
+            moveItemTo(dragFromIdx, idx);
+          }
+        });
+
+        const isVid = isVideoClientFile(file);
+        if (isVid) {
+          const vid = document.createElement("video");
+          vid.src = URL.createObjectURL(file);
+          vid.muted = true;
+          vid.style.width = "100%";
+          vid.style.height = "100%";
+          vid.style.objectFit = "cover";
+          vid.style.marginTop = "0";
+          div.appendChild(vid);
+        } else {
+          const img = document.createElement("img");
+          img.src = URL.createObjectURL(file);
+          div.appendChild(img);
+        }
+        const badge = document.createElement("span");
+        badge.className = "img-idx";
+        badge.textContent = isVid ? `${idx + 1} 🎬영상` : idx + 1;
+        badge.title = "클릭해서 원하는 번호 위치로 바로 이동";
+        badge.onclick = (e) => {
+          e.stopPropagation();
+          const input = prompt(`이 장면을 몇 번 위치로 옮길까요? (1 ~ ${selectedImages.length})`, String(idx + 1));
+          if (!input) return;
+          const target = parseInt(input, 10);
+          if (!Number.isNaN(target) && target >= 1 && target <= selectedImages.length) {
+            moveItemTo(idx, target - 1);
+          }
+        };
+        const del = document.createElement("button");
+        del.className = "img-del";
+        del.textContent = "×";
+        del.title = "삭제";
+        del.onclick = () => {
+          selectedImages.splice(idx, 1);
+          renderImagePreviews();
+        };
+
+        const moveBar = document.createElement("div");
+        moveBar.className = "img-move-bar";
+
+        const leftBtn = document.createElement("button");
+        leftBtn.className = "img-move-btn";
+        leftBtn.textContent = "◀";
+        leftBtn.title = "앞으로 이동";
+        leftBtn.disabled = idx === 0;
+        leftBtn.style.opacity = idx === 0 ? "0.3" : "1";
+        leftBtn.onclick = () => {
+          if (idx > 0) {
+            [selectedImages[idx - 1], selectedImages[idx]] = [selectedImages[idx], selectedImages[idx - 1]];
+            renderImagePreviews();
+          }
+        };
+
+        const rightBtn = document.createElement("button");
+        rightBtn.className = "img-move-btn";
+        rightBtn.textContent = "▶";
+        rightBtn.title = "뒤로 이동";
+        rightBtn.disabled = idx === selectedImages.length - 1;
+        rightBtn.style.opacity = idx === selectedImages.length - 1 ? "0.3" : "1";
+        rightBtn.onclick = () => {
+          if (idx < selectedImages.length - 1) {
+            [selectedImages[idx + 1], selectedImages[idx]] = [selectedImages[idx], selectedImages[idx + 1]];
+            renderImagePreviews();
+          }
+        };
+
+        const replaceBtn = document.createElement("button");
+        replaceBtn.className = "img-move-btn img-replace-btn";
+        replaceBtn.textContent = "🔄교체";
+        replaceBtn.title = "이 자리를 다른 그림이나 MP4 영상으로 바로 교체";
+        replaceBtn.onclick = () => {
+          replaceTargetIdx = idx;
+          replaceFileInput.click();
+        };
+
+        moveBar.appendChild(leftBtn);
+        moveBar.appendChild(replaceBtn);
+        moveBar.appendChild(rightBtn);
+
+        div.appendChild(badge);
+        div.appendChild(del);
+        div.appendChild(moveBar);
+        imagePreviewGrid.appendChild(div);
+      });
+    }
+
+    document.getElementById("sortByTimeBtn").addEventListener("click", () => {
+      selectedImages.sort((a, b) => a.lastModified - b.lastModified);
+      renderImagePreviews();
+    });
+
+    imageDropzone.addEventListener("click", () => imageFileInput.click());
+    imageFileInput.addEventListener("change", (e) => {
+      addFiles(e.target.files);
+      imageFileInput.value = "";
+    });
+    imageDropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      imageDropzone.classList.add("dragover");
+    });
+    imageDropzone.addEventListener("dragleave", () => imageDropzone.classList.remove("dragover"));
+    imageDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      imageDropzone.classList.remove("dragover");
+      addFiles(e.dataTransfer.files);
+    });
+
+    document.getElementById("clearImagesBtn").addEventListener("click", () => {
+      selectedImages = [];
+      useDemoImages = false;
+      renderImagePreviews();
+    });
+
+    document.getElementById("useDemoImagesBtn").addEventListener("click", () => {
+      selectedImages = [];
+      useDemoImages = true;
+      renderImagePreviews();
+    });
+
+    document.getElementById("clearBgmBtn").addEventListener("click", () => {
+      document.getElementById("bgmInput").value = "";
+    });
+
+    // 목소리 목록 불러오기
+    async function loadVoices() {
+      try {
+        const res = await fetch("/api/voices");
+        const data = await res.json();
+        voiceSelect.innerHTML = "";
+        data.voices.forEach((v) => {
+          const opt = document.createElement("option");
+          opt.value = v.id;
+          opt.textContent = v.label;
+          voiceSelect.appendChild(opt);
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // 미리듣기
+    document.getElementById("previewVoiceBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("previewVoiceBtn");
+      const audio = document.getElementById("previewAudio");
+      btn.disabled = true;
+      btn.textContent = "생성 중...";
+      try {
+        const rate = (Number(rateRange.value) >= 0 ? "+" : "") + rateRange.value + "%";
+        const pitch = (Number(pitchRange.value) >= 0 ? "+" : "") + pitchRange.value + "Hz";
+        const res = await fetch("/api/preview-voice", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ voice: voiceSelect.value, rate, pitch }),
+        });
+        if (!res.ok) throw new Error("미리듣기 생성 실패");
+        const blob = await res.blob();
+        audio.src = URL.createObjectURL(blob);
+        audio.style.display = "block";
+        audio.play();
+      } catch (err) {
+        alert("미리듣기 오류: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "▶ 미리듣기";
+      }
+    });
+
+    // 저장 폴더 열기
+    async function openOutputFolder() {
+      await fetch("/api/open-folder", { method: "POST" });
+    }
+    document.getElementById("openFolderBtn").addEventListener("click", openOutputFolder);
+    document.getElementById("resultOpenFolderBtn").addEventListener("click", openOutputFolder);
+
+    // 이전 영상 목록 불러오기
+    async function loadHistory() {
+      try {
+        const res = await fetch("/api/outputs");
+        const data = await res.json();
+        const list = document.getElementById("historyList");
+        if (!data.files || data.files.length === 0) {
+          list.innerHTML = `<div style="font-size:13px; color:var(--muted);">아직 만든 영상이 없습니다.</div>`;
+          return;
+        }
+        list.innerHTML = "";
+        data.files.forEach((f) => {
+          const item = document.createElement("div");
+          item.className = "history-item";
+          item.innerHTML = `
+            <div>
+              <div class="history-name" title="${f.name}">${f.name}</div>
+              <div class="history-sub">${f.sizeMB} MB · ${f.createdAt}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-secondary btn-sm" onclick="playOutput('${encodeURIComponent(f.name)}')">▶ 재생</button>
+              <a class="btn btn-secondary btn-sm" href="/outputs/${encodeURIComponent(f.name)}" download>⬇</a>
+            </div>
+          `;
+          list.appendChild(item);
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    window.playOutput = function (encodedName) {
+      const url = "/outputs/" + encodedName;
+      resultVideo.src = url;
+      downloadLink.href = url;
+      downloadLink.download = decodeURIComponent(encodedName);
+      resultMeta.textContent = "파일명: " + decodeURIComponent(encodedName);
+      resultBox.classList.add("show");
+      resultVideo.play();
+    };
+
+    document.getElementById("refreshHistoryBtn").addEventListener("click", loadHistory);
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.classList.add("show");
+    }
+    function hideError() {
+      errorMsg.classList.remove("show");
+    }
+
+    // 영상 생성 실행
+    generateBtn.addEventListener("click", async () => {
+      hideError();
+      const script = scriptInput.value.trim();
+      const customAudioFile = document.getElementById("customAudioInput").files[0];
+
+      if (voiceMode === "tts" && !script) {
+        return showError("대본을 입력해 주세요! (오른쪽 위 '샘플 대본 넣기' 버튼으로 테스트할 수 있습니다.)");
+      }
+      if (voiceMode === "custom" && !customAudioFile) {
+        return showError("직접 녹음한 음성 파일을 선택해 주세요.");
+      }
+      if (selectedImages.length === 0 && !useDemoImages) {
+        return showError("장면 그림을 1장 이상 넣거나, [샘플 그림 자동 생성] 버튼을 눌러주세요.");
+      }
+
+      const fd = new FormData();
+      fd.append("title", document.getElementById("projectTitle").value.trim());
+      fd.append("script", script);
+      fd.append("voiceMode", voiceMode);
+      fd.append("voice", voiceSelect.value);
+      fd.append("rate", (Number(rateRange.value) >= 0 ? "+" : "") + rateRange.value + "%");
+      fd.append("pitch", (Number(pitchRange.value) >= 0 ? "+" : "") + pitchRange.value + "Hz");
+      fd.append("aspect", document.getElementById("aspectSelect").value);
+      fd.append("quality", document.getElementById("qualitySelect").value);
+      fd.append("motion", document.getElementById("motionSelect").value);
+      fd.append("subtitleEnabled", subtitleEnabled.checked ? "true" : "false");
+      fd.append("subtitleStyle", subtitleStyleEl.value);
+      fd.append("subtitleFontSize", subtitleFontSizeEl.value);
+      fd.append("subtitleMarginV", subtitleMarginVEl.value);
+      fd.append("bgmVolume", (Number(bgmVolume.value) / 100).toFixed(2));
+      fd.append("useDemoImages", useDemoImages ? "true" : "false");
+
+      selectedImages.forEach((f) => fd.append("images", f));
+      const bgmFile = document.getElementById("bgmInput").files[0];
+      if (bgmFile) fd.append("bgm", bgmFile);
+      if (voiceMode === "custom" && customAudioFile) fd.append("customAudio", customAudioFile);
+
+      generateBtn.disabled = true;
+      generateBtn.textContent = "⏳ 영상 생성 중...";
+      resultBox.classList.remove("show");
+      progressBox.classList.add("show");
+      progressStage.textContent = "작업 시작 중...";
+      progressPercent.textContent = "1%";
+      progressBar.style.width = "1%";
+      progressDetail.textContent = "파일을 준비하고 있습니다.";
+
+      try {
+        const res = await fetch("/api/generate", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "생성 요청 실패");
+
+        pollJob(data.jobId);
+      } catch (err) {
+        showError("오류: " + err.message);
+        progressBox.classList.remove("show");
+        generateBtn.disabled = false;
+        generateBtn.textContent = "🎬 롱폼 MP4 영상 통째로 만들기";
+      }
+    });
+
+    function playDoneChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.14, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.36);
+        });
+      } catch (_) {}
+    }
+
+    function pollJob(jobId) {
+      if (pollTimer) clearInterval(pollTimer);
+      let failCount = 0;
+      pollTimer = setInterval(async () => {
+        try {
+          const res = await fetch("/api/jobs/" + jobId);
+          if (res.status === 404) {
+            clearInterval(pollTimer);
+            generateBtn.disabled = false;
+            generateBtn.textContent = "🎬 롱폼 MP4 영상 통째로 만들기";
+            progressBox.classList.remove("show");
+            showError("서버가 재시작되어 이전 진행 상태가 종료되었습니다. 오른쪽 아래 '내가 만든 영상 목록'을 새로고침해 보세요.");
+            return;
+          }
+          const job = await res.json();
+          failCount = 0;
+          progressStage.textContent = job.stage || "처리 중...";
+          progressPercent.textContent = (job.percent || 0) + "%";
+          progressBar.style.width = (job.percent || 0) + "%";
+          progressDetail.textContent = job.message || "";
+
+          if (job.status === "done") {
+            clearInterval(pollTimer);
+            generateBtn.disabled = false;
+            generateBtn.textContent = "🎬 롱폼 MP4 영상 통째로 만들기";
+            resultVideo.src = job.outputUrl;
+            downloadLink.href = job.outputUrl;
+            downloadLink.download = job.filename;
+            const mins = Math.floor((job.durationSec || 0) / 60);
+            const secs = Math.round((job.durationSec || 0) % 60);
+            resultMeta.textContent = `파일: ${job.filename} · 길이: ${mins}분 ${secs}초 · 저장 위치: ${job.outputPath}`;
+            resultBox.classList.add("show");
+            resultBox.scrollIntoView({ behavior: "smooth", block: "center" });
+            playDoneChime();
+            loadHistory();
+          } else if (job.status === "error") {
+            clearInterval(pollTimer);
+            generateBtn.disabled = false;
+            generateBtn.textContent = "🎬 롱폼 MP4 영상 통째로 만들기";
+            progressBox.classList.remove("show");
+            showError("생성 실패: " + (job.error || "알 수 없는 오류"));
+          }
+        } catch (err) {
+          failCount++;
+          if (failCount >= 6) {
+            clearInterval(pollTimer);
+            generateBtn.disabled = false;
+            generateBtn.textContent = "🎬 롱폼 MP4 영상 통째로 만들기";
+            progressBox.classList.remove("show");
+            showError("서버 연결이 끊겼습니다. 실행하기.bat이 켜져 있는지 확인해 주세요.");
+          }
+        }
+      }, 900);
+    }
+
+    loadVoices();
+    loadHistory();
+    updateCharCount();
+    setTimeout(updateSubtitlePreview, 100);
+  </script>
+</body>
+</html>
