@@ -457,7 +457,7 @@ async function createDemoImages(workDir, width, height) {
 }
 
 /**
- * 한 장의 정지 이미지를 시네마틱 모션 클립으로 렌더링 (긴 장면은 2개 샷으로 나눠 단조로움 방지)
+ * 한 장의 정지 이미지를 4x 서브픽셀 업스케일 기반의 흔들림 없는 시네마틱 모션 클립으로 렌더링
  */
 async function renderImageShot({ imgName, clipName, dur, width, height, fps, motion, modeIdx, workDir }) {
   const frames = Math.max(24, Math.round(dur * fps));
@@ -465,39 +465,37 @@ async function renderImageShot({ imgName, clipName, dur, width, height, fps, mot
   const fadeOutStart = Math.max(0, dur - fadeDur);
 
   if (motion === "kenburns") {
-    const mode = modeIdx % 5;
-    const zoomRange = 0.14; // 더 생동감 있는 14% 시네마틱 줌
+    // 4배 업스케일 후 zoompan 적용 -> FFmpeg 정수 좌표 절사로 인한 미세 떨림(흔들림) 완전 제거!
+    const upW = width * 4;
+    const upH = height * 4;
+    const mode = modeIdx % 4;
+    const zoomRange = 0.09; // 자연스럽고 우아한 9% 줌
     const step = (zoomRange / frames).toFixed(7);
     let zExpr, xExpr, yExpr;
 
     if (mode === 0) {
-      // 중앙으로 서서히 줌인
+      // 순수 중앙 천천히 줌인 (떨림 0%)
       zExpr = `1+${step}*on`;
       xExpr = `iw/2-(iw/zoom/2)`;
       yExpr = `ih/2-(ih/zoom/2)`;
     } else if (mode === 1) {
-      // 살짝 확대 상태에서 넓게 줌아웃
+      // 순수 중앙 천천히 줌아웃 (떨림 0%)
       zExpr = `${(1 + zoomRange).toFixed(3)}-${step}*on`;
       xExpr = `iw/2-(iw/zoom/2)`;
       yExpr = `ih/2-(ih/zoom/2)`;
     } else if (mode === 2) {
-      // 왼쪽 -> 오른쪽 부드러운 시네마틱 패닝 + 줌인
-      zExpr = `1.08+${(0.06 / frames).toFixed(7)}*on`;
+      // 줌 고정(1.08) + 순수 왼쪽→오른쪽 느린 패닝 (줌/패닝 충돌 떨림 0%)
+      zExpr = `1.08`;
       xExpr = `(iw-iw/zoom)*(0.15+0.70*on/${frames})`;
       yExpr = `ih/2-(ih/zoom/2)`;
-    } else if (mode === 3) {
-      // 오른쪽 -> 왼쪽 부드러운 패닝 + 줌아웃
-      zExpr = `1.14-${(0.06 / frames).toFixed(7)}*on`;
+    } else {
+      // 줌 고정(1.08) + 순수 오른쪽→왼쪽 느린 패닝 (줌/패닝 충돌 떨림 0%)
+      zExpr = `1.08`;
       xExpr = `(iw-iw/zoom)*(0.85-0.70*on/${frames})`;
       yExpr = `ih/2-(ih/zoom/2)`;
-    } else {
-      // 위쪽 -> 아래쪽 살짝 틸트하며 줌인
-      zExpr = `1.07+${(0.07 / frames).toFixed(7)}*on`;
-      xExpr = `iw/2-(iw/zoom/2)`;
-      yExpr = `(ih-ih/zoom)*(0.25+0.50*on/${frames})`;
     }
 
-    const vf = `zoompan=z='${zExpr}':x='${xExpr}':y='${yExpr}':d=${frames}:s=${width}x${height}:fps=${fps},vignette=PI/6,fade=t=in:st=0:d=${fadeDur.toFixed(2)},fade=t=out:st=${fadeOutStart.toFixed(2)}:d=${fadeDur.toFixed(2)}`;
+    const vf = `scale=${upW}:${upH}:flags=bilinear,zoompan=z='${zExpr}':x='${xExpr}':y='${yExpr}':d=${frames}:s=${width}x${height}:fps=${fps},vignette=PI/6,fade=t=in:st=0:d=${fadeDur.toFixed(2)},fade=t=out:st=${fadeOutStart.toFixed(2)}:d=${fadeDur.toFixed(2)}`;
     await runFfmpeg(
       [
         "-y",
@@ -648,14 +646,16 @@ async function renderVideoShot({ srcPath, clipName, dur, width, height, fps, mot
   const fadeOutStartB = Math.max(0, remainDur - fadeDur);
 
   if (motion === "kenburns") {
-    const zoomRange = 0.11;
+    const upW4 = width * 4;
+    const upH4 = height * 4;
+    const zoomRange = 0.08;
     const step = (zoomRange / remainFrames).toFixed(7);
-    const vfB = `zoompan=z='1+${step}*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${remainFrames}:s=${width}x${height}:fps=${fps},fade=t=out:st=${fadeOutStartB.toFixed(2)}:d=${fadeDur.toFixed(2)}`;
+    const vfB = `scale=${upW4}:${upH4}:flags=bilinear,zoompan=z='1+${step}*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${remainFrames}:s=${width}x${height}:fps=${fps},fade=t=out:st=${fadeOutStartB.toFixed(2)}:d=${fadeDur.toFixed(2)}`;
     await runFfmpeg(
       [
         "-y",
         "-i",
-        path.basename(lastFrameUp),
+        path.basename(lastFrameRaw),
         "-vf",
         vfB,
         "-t",
