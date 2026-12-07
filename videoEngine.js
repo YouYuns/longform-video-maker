@@ -465,9 +465,10 @@ async function renderImageShot({ imgName, clipName, dur, width, height, fps, mot
   const fadeOutStart = Math.max(0, dur - fadeDur);
 
   if (motion === "kenburns") {
-    // 4배 업스케일 후 zoompan 적용 -> FFmpeg 정수 좌표 절사로 인한 미세 떨림(흔들림) 완전 제거!
-    const upW = width * 4;
-    const upH = height * 4;
+    // 최대 8K(7680px)까지 서브픽셀 업스케일 후 zoompan 적용 -> 떨림 0% + 메모리 안전
+    const upScale = width >= 2560 ? 3 : 4;
+    const upW = width * upScale;
+    const upH = height * upScale;
     const mode = modeIdx % 4;
     const zoomRange = 0.09; // 자연스럽고 우아한 9% 줌
     const step = (zoomRange / frames).toFixed(7);
@@ -495,7 +496,7 @@ async function renderImageShot({ imgName, clipName, dur, width, height, fps, mot
       yExpr = `ih/2-(ih/zoom/2)`;
     }
 
-    const vf = `scale=${upW}:${upH}:flags=bilinear,zoompan=z='${zExpr}':x='${xExpr}':y='${yExpr}':d=${frames}:s=${width}x${height}:fps=${fps},vignette=PI/6,fade=t=in:st=0:d=${fadeDur.toFixed(2)},fade=t=out:st=${fadeOutStart.toFixed(2)}:d=${fadeDur.toFixed(2)}`;
+    const vf = `scale=${upW}:${upH}:flags=bicubic,zoompan=z='${zExpr}':x='${xExpr}':y='${yExpr}':d=${frames}:s=${width}x${height}:fps=${fps},vignette=PI/6,fade=t=in:st=0:d=${fadeDur.toFixed(2)},fade=t=out:st=${fadeOutStart.toFixed(2)}:d=${fadeDur.toFixed(2)}`;
     await runFfmpeg(
       [
         "-y",
@@ -510,7 +511,7 @@ async function renderImageShot({ imgName, clipName, dur, width, height, fps, mot
         "-preset",
         "ultrafast",
         "-crf",
-        "21",
+        "15",
         "-pix_fmt",
         "yuv420p",
         "-r",
@@ -520,7 +521,7 @@ async function renderImageShot({ imgName, clipName, dur, width, height, fps, mot
       workDir
     );
   } else {
-    const vf = `scale=${width}:${height},vignette=PI/6,fade=t=in:st=0:d=${fadeDur.toFixed(2)},fade=t=out:st=${fadeOutStart.toFixed(2)}:d=${fadeDur.toFixed(2)}`;
+    const vf = `scale=${width}:${height}:flags=lanczos,vignette=PI/6,fade=t=in:st=0:d=${fadeDur.toFixed(2)},fade=t=out:st=${fadeOutStart.toFixed(2)}:d=${fadeDur.toFixed(2)}`;
     await runFfmpeg(
       [
         "-y",
@@ -537,7 +538,7 @@ async function renderImageShot({ imgName, clipName, dur, width, height, fps, mot
         "-preset",
         "ultrafast",
         "-crf",
-        "21",
+        "15",
         "-pix_fmt",
         "yuv420p",
         "-r",
@@ -563,7 +564,7 @@ async function renderVideoShot({ srcPath, clipName, dur, width, height, fps, mot
     const slowFactor = dur > srcDur ? Math.min(maxSlowFactor, dur / srcDur) : 1.0;
     const ptsFilter = slowFactor > 1.02 ? `setpts=${slowFactor.toFixed(4)}*PTS,` : "";
     const fadeOutStart = Math.max(0, dur - fadeDur);
-    const vf = `${ptsFilter}scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},fps=${fps},vignette=PI/6,fade=t=in:st=0:d=${fadeDur.toFixed(2)},fade=t=out:st=${fadeOutStart.toFixed(2)}:d=${fadeDur.toFixed(2)}`;
+    const vf = `${ptsFilter}scale=${width}:${height}:force_original_aspect_ratio=increase:flags=lanczos,crop=${width}:${height},unsharp=5:5:0.45:5:5:0.0,fps=${fps},vignette=PI/6,fade=t=in:st=0:d=${fadeDur.toFixed(2)},fade=t=out:st=${fadeOutStart.toFixed(2)}:d=${fadeDur.toFixed(2)}`;
     await runFfmpeg(
       [
         "-y",
@@ -579,7 +580,7 @@ async function renderVideoShot({ srcPath, clipName, dur, width, height, fps, mot
         "-preset",
         "ultrafast",
         "-crf",
-        "21",
+        "15",
         "-pix_fmt",
         "yuv420p",
         "-r",
@@ -605,7 +606,7 @@ async function renderVideoShot({ srcPath, clipName, dur, width, height, fps, mot
   const lastFrameUp = path.join(workDir, `${baseName}_last_up.jpg`);
   const listFile = path.join(workDir, `${baseName}_concat.txt`);
 
-  const vfA = `setpts=${slowFactor.toFixed(4)}*PTS,scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},fps=${fps},vignette=PI/6,fade=t=in:st=0:d=${fadeDur.toFixed(2)}`;
+  const vfA = `setpts=${slowFactor.toFixed(4)}*PTS,scale=${width}:${height}:force_original_aspect_ratio=increase:flags=lanczos,crop=${width}:${height},unsharp=5:5:0.45:5:5:0.0,fps=${fps},vignette=PI/6,fade=t=in:st=0:d=${fadeDur.toFixed(2)}`;
   await runFfmpeg(
     [
       "-y",
@@ -621,7 +622,7 @@ async function renderVideoShot({ srcPath, clipName, dur, width, height, fps, mot
       "-preset",
       "ultrafast",
       "-crf",
-      "21",
+      "15",
       "-pix_fmt",
       "yuv420p",
       "-r",
@@ -633,24 +634,20 @@ async function renderVideoShot({ srcPath, clipName, dur, width, height, fps, mot
 
   // Part A의 정확한 마지막 프레임 추출
   await runFfmpeg(
-    ["-y", "-sseof", "-0.12", "-i", partA, "-frames:v", "1", "-q:v", "2", path.basename(lastFrameRaw)],
+    ["-y", "-sseof", "-0.12", "-i", partA, "-frames:v", "1", "-q:v", "1", path.basename(lastFrameRaw)],
     workDir
   );
-
-  // 줌인 부드러움을 위해 1.3x 업스케일 (비네팅은 이미 Part A에 적용되어 있으므로 중복 적용 안 함)
-  const upW = Math.round(width * 1.3) + (Math.round(width * 1.3) % 2);
-  const upH = Math.round(height * 1.3) + (Math.round(height * 1.3) % 2);
-  await sharp(lastFrameRaw).resize(upW, upH, { fit: "fill" }).jpeg({ quality: 94 }).toFile(lastFrameUp);
 
   const remainFrames = Math.max(24, Math.round(remainDur * fps));
   const fadeOutStartB = Math.max(0, remainDur - fadeDur);
 
   if (motion === "kenburns") {
-    const upW4 = width * 4;
-    const upH4 = height * 4;
+    const upScale4 = width >= 2560 ? 3 : 4;
+    const upW4 = width * upScale4;
+    const upH4 = height * upScale4;
     const zoomRange = 0.08;
     const step = (zoomRange / remainFrames).toFixed(7);
-    const vfB = `scale=${upW4}:${upH4}:flags=bilinear,zoompan=z='1+${step}*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${remainFrames}:s=${width}x${height}:fps=${fps},fade=t=out:st=${fadeOutStartB.toFixed(2)}:d=${fadeDur.toFixed(2)}`;
+    const vfB = `scale=${upW4}:${upH4}:flags=bicubic,zoompan=z='1+${step}*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${remainFrames}:s=${width}x${height}:fps=${fps},fade=t=out:st=${fadeOutStartB.toFixed(2)}:d=${fadeDur.toFixed(2)}`;
     await runFfmpeg(
       [
         "-y",
@@ -665,7 +662,7 @@ async function renderVideoShot({ srcPath, clipName, dur, width, height, fps, mot
         "-preset",
         "ultrafast",
         "-crf",
-        "21",
+        "15",
         "-pix_fmt",
         "yuv420p",
         "-r",
@@ -675,7 +672,7 @@ async function renderVideoShot({ srcPath, clipName, dur, width, height, fps, mot
       workDir
     );
   } else {
-    const vfB = `scale=${width}:${height},fade=t=out:st=${fadeOutStartB.toFixed(2)}:d=${fadeDur.toFixed(2)}`;
+    const vfB = `scale=${width}:${height}:flags=lanczos,fade=t=out:st=${fadeOutStartB.toFixed(2)}:d=${fadeDur.toFixed(2)}`;
     await runFfmpeg(
       [
         "-y",
@@ -692,7 +689,7 @@ async function renderVideoShot({ srcPath, clipName, dur, width, height, fps, mot
         "-preset",
         "ultrafast",
         "-crf",
-        "21",
+        "15",
         "-pix_fmt",
         "yuv420p",
         "-r",
@@ -739,8 +736,17 @@ async function generateLongformVideo(opts) {
   const workDir = path.resolve(opts.workDir);
   const outputsDir = path.resolve(opts.outputsDir);
   const isVertical = aspect === "9:16";
-  const width = isVertical ? (quality === "720p" ? 720 : 1080) : quality === "720p" ? 1280 : 1920;
-  const height = isVertical ? (quality === "720p" ? 1280 : 1920) : quality === "720p" ? 720 : 1080;
+  let width, height;
+  if (quality === "1440p") {
+    width = isVertical ? 1440 : 2560;
+    height = isVertical ? 2560 : 1440;
+  } else if (quality === "720p") {
+    width = isVertical ? 720 : 1280;
+    height = isVertical ? 1280 : 720;
+  } else {
+    width = isVertical ? 1080 : 1920;
+    height = isVertical ? 1920 : 1080;
+  }
   const fps = 24;
 
   // 1단계: 오디오 & 칼박자 자막 & 장면 구간 타임라인 생성
@@ -899,8 +905,8 @@ async function generateLongformVideo(opts) {
       const outImg = path.join(workDir, `img_${String(i).padStart(4, "0")}.jpg`);
       await sharp(src)
         .rotate()
-        .resize(safeW, safeH, { fit: "cover", position: "attention" })
-        .jpeg({ quality: 92 })
+        .resize(safeW, safeH, { fit: "cover", position: "attention", kernel: "lanczos3" })
+        .jpeg({ quality: 98, chromaSubsampling: "4:4:4" })
         .toFile(outImg);
       preparedMedia.push({ type: "image", path: outImg });
     }
@@ -1071,7 +1077,10 @@ async function generateLongformVideo(opts) {
   finalArgs.push("-map", useBgm ? "[aout]" : "1:a");
 
   if (hasSubtitles) {
-    finalArgs.push("-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p");
+    finalArgs.push(
+      "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p",
+      "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"
+    );
   } else {
     finalArgs.push("-c:v", "copy");
   }
