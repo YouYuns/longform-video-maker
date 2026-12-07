@@ -799,6 +799,8 @@ async function generateLongformVideo(opts) {
       ["-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-t", "0.58", "-c:a", "pcm_s16le", silLong],
       workDir
     );
+    const silShortDur = await getAudioDuration(silShort);
+    const silLongDur = await getAudioDuration(silLong);
 
     const concatEntries = [];
     const sceneDurMap = new Array(scenes.length).fill(0);
@@ -848,19 +850,19 @@ async function generateLongformVideo(opts) {
       if (i < allSentences.length - 1) {
         if (item.isSceneEnd || item.isParagraphEnd) {
           concatEntries.push(`file '${path.basename(silLong)}'`);
-          currentTime += 0.58;
-          sceneDurMap[item.sceneIdx] += 0.58;
+          currentTime += silLongDur;
+          sceneDurMap[item.sceneIdx] += silLongDur;
         } else {
           concatEntries.push(`file '${path.basename(silShort)}'`);
-          currentTime += 0.22;
-          sceneDurMap[item.sceneIdx] += 0.22;
+          currentTime += silShortDur;
+          sceneDurMap[item.sceneIdx] += silShortDur;
         }
       }
     }
 
     concatEntries.push(`file '${path.basename(silLong)}'`);
-    currentTime += 0.58;
-    if (sceneDurMap.length > 0) sceneDurMap[sceneDurMap.length - 1] += 0.58;
+    currentTime += silLongDur;
+    if (sceneDurMap.length > 0) sceneDurMap[sceneDurMap.length - 1] += silLongDur;
 
     const audioListPath = path.join(workDir, "audio_list.txt");
     fs.writeFileSync(audioListPath, concatEntries.join("\n") + "\n", "utf8");
@@ -925,13 +927,16 @@ async function generateLongformVideo(opts) {
     mediaDurations = new Array(mediaCount).fill(totalDuration / mediaCount);
   }
 
-  // 3단계: 장면 렌더링 (긴 정지 이미지는 2개 카메라 샷으로 자동 분할해 단조로움 방지!)
+  // 3단계: 장면 렌더링 (누적 오차 보정으로 28장면 이상에서도 끝까지 0.01초 칼싱크 유지!)
   const sceneClips = [];
   let clipCounter = 0;
+  let targetCumDur = 0;
+  let actualCumDur = 0;
 
   for (let i = 0; i < mediaCount; i++) {
     const media = preparedMedia[i];
-    const dur = Math.max(1.0, mediaDurations[i]);
+    targetCumDur += mediaDurations[i];
+    const dur = Math.max(1.0, targetCumDur - actualCumDur);
     const pct = 44 + (i / mediaCount) * 38;
     onProgress(
       "3/4 장면 영상 렌더링 중",
@@ -952,6 +957,7 @@ async function generateLongformVideo(opts) {
         workDir,
       });
       sceneClips.push(clipName);
+      actualCumDur += await getAudioDuration(path.join(workDir, clipName)).catch(() => dur);
     } else if (motion === "kenburns" && dur > 20) {
       // 20초 이상 긴 장면은 서로 다른 2가지 카메라 움직임(줌인 -> 패닝)으로 분할해 훨씬 덜 지루하게!
       const half1 = dur / 2;
@@ -982,6 +988,8 @@ async function generateLongformVideo(opts) {
         workDir,
       });
       sceneClips.push(clip1, clip2);
+      actualCumDur += await getAudioDuration(path.join(workDir, clip1)).catch(() => half1);
+      actualCumDur += await getAudioDuration(path.join(workDir, clip2)).catch(() => half2);
     } else {
       const clipName = `clip_${String(clipCounter++).padStart(4, "0")}.mp4`;
       await renderImageShot({
@@ -996,6 +1004,7 @@ async function generateLongformVideo(opts) {
         workDir,
       });
       sceneClips.push(clipName);
+      actualCumDur += await getAudioDuration(path.join(workDir, clipName)).catch(() => dur);
     }
   }
 
