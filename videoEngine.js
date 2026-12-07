@@ -1059,7 +1059,7 @@ async function generateLongformVideo(opts) {
   if (useBgm) {
     const fadeStart = Math.max(0, totalDuration - 2.5).toFixed(2);
     filterComplexParts.push(
-      `[2:a]volume=${bgmVolume.toFixed(3)},afade=t=out:st=${fadeStart}:d=2.5[bgm];[1:a][bgm]amix=inputs=2:duration=first:dropout_transition=2,alimiter=limit=0.95[aout]`
+      `[2:a]volume=${bgmVolume.toFixed(3)},afade=t=out:st=${fadeStart}:d=2.5[bgm];[1:a][bgm]amix=inputs=2:duration=first:dropout_transition=2,volume=2.0,alimiter=limit=0.95[aout]`
     );
   }
 
