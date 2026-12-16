@@ -1,0 +1,95 @@
+# 9편 기획안 & 구글 플로우 30장면 프롬프트
+제목(1순위): 평생 열심히 일했는데 노후에 돈이 없는 사람들의 소름 돋는 공통점 3가지
+목표 길이: 약 8분 45초 ~ 9분 10초 (30장면: 영상 10개 + 사진 20장)
+영상 배치(10개): 01, 02, 05, 08, 12, 16, 20, 24, 27, 30
+공통 스타일: Photorealistic Korean documentary film, 16:9 widescreen, cinematic natural lighting, authentic modern South Korea settings and Korean people, NO text or letters on screen.
+
+[SCENE 01 - VIDEO 8s] (오프닝 훅 - 30년 새벽 출근)
+Cinematic slow-motion documentary shot of a tired 50s Korean office worker man in a dark coat walking alone across a misty Seoul crosswalk at early dawn, warm streetlights glowing, realistic Korean urban morning, shallow depth of field, 16:9, no text.
+
+[SCENE 02 - VIDEO 8s] (노인빈곤율 1위 충격 + 썸네일 후보!)
+Cinematic close-up documentary shot of a worried 50s Korean man sitting alone on the right side of a dim wooden kitchen table at night, holding a paper bankbook and utility receipts with a heavy sigh, warm desk lamp casting soft light, clean dark room space on the left, photorealistic Korean apartment interior, 16:9, no text.
+
+[SCENE 03 - IMAGE] (오늘 영상 안내 - 계산기와 가계부)
+Photorealistic overhead documentary still of a Korean wooden desk with a simple calculator, eyeglasses, a leather notebook, and a warm cup of barley tea under soft evening lamp light, calm analytical atmosphere, 16:9, no text.
+
+[SCENE 04 - IMAGE] (공통점 1 - 라이프스타일 팽창)
+Photorealistic cinematic shot of a 40s Korean couple in a brightly lit modern Seoul department store holding multiple shopping bags, looking excitedly at luxury display windows, realistic modern Korean lifestyle, 16:9, no text.
+
+[SCENE 05 - VIDEO 8s] (한국 특유 체면 지출 - 차·경조사·교육비)
+Cinematic documentary shot of a 40s Korean father standing in front of a shiny new black luxury sedan in a Korean apartment underground parking garage, checking his watch thoughtfully with subtle pressure on his face, realistic modern Korea, 16:9, no text.
+
+[SCENE 06 - IMAGE] (소비 눈높이 고정 - 넓은 아파트 거실과 카드 영수증)
+Photorealistic interior shot of a spacious upscale modern Korean apartment living room at dusk, long credit card receipts and monthly bills scattered across a glass coffee table in the foreground, moody realistic lighting, 16:9, no text.
+
+[SCENE 07 - IMAGE] (남의 시선을 위한 지출 - 빈 지갑)
+Photorealistic close-up shot of a middle-aged Korean man's hands opening a worn leather wallet at a cafe table showing only a couple of cards and almost no cash, soft blurred Seoul cafe background, 16:9, no text.
+
+[SCENE 08 - VIDEO 8s] (공통점 2 - 자산 83% 부동산 올인)
+Slow cinematic aerial drone shot gliding over dense rows of massive modern Korean high-rise apartment complexes in Seoul at golden sunset, endless concrete apartment towers symbolizing real estate concentration, photorealistic, 16:9, no text.
+
+[SCENE 09 - IMAGE] (하우스 푸어 - 마트 앞에서 망설이는 노부부)
+Photorealistic candid documentary photo of an elderly 60s Korean couple standing in a bright Korean neighborhood supermarket aisle, carefully comparing grocery prices with thoughtful expressions, authentic Korean mart atmosphere, 16:9, no text.
+
+[SCENE 10 - IMAGE] (자녀 지원 올인 - 결혼식장/전세 보증금)
+Photorealistic warm emotional shot of a 60s Korean father in a neat suit handing a thick white envelope to his smiling adult daughter and son-in-law at a cozy Korean living room table, bittersweet parental love, 16:9, no text.
+
+[SCENE 11 - IMAGE] (10년 뒤 돌아오는 부메랑 - 텅 빈 거실의 노부부)
+Photorealistic quiet documentary shot of an elderly 60s Korean couple sitting silently at a modest apartment dining table at night with half-empty tea cups, quiet contemplative solitude, cinematic soft shadows, 16:9, no text.
+
+[SCENE 12 - VIDEO 8s] (구독 브릿지 - 서울 야경 창가)
+Slow cinematic tracking shot through a high-rise Seoul apartment window overlooking sparkling city night lights and Han River bridges, warm calm interior glow, contemplative evening documentary mood, 16:9, no text.
+
+[SCENE 13 - IMAGE] (공통점 3 - 현금·예금 방치)
+Photorealistic still-life documentary shot of neat stacks of Korean 50,000 won banknotes and a classic bank passbook resting inside an open metal safe box on a dark wooden desk, moody dramatic lighting, 16:9, no text.
+
+[SCENE 14 - IMAGE] (은행 창구와 물가 도둑의 역설)
+Photorealistic documentary shot of a quiet modern Korean bank branch interior with a 50s Korean customer waiting thoughtfully on a bench, clean glass partitions and soft daylight, realistic Korea, 16:9, no text.
+
+[SCENE 15 - IMAGE] (인플레이션 20년 반토막 상징 - 모래시계와 녹는 돈)
+Photorealistic dramatic macro still-life of an antique brass hourglass next to two stacks of Korean gold coins—one tall stack on the left and a half-height stack on the right—on a dark walnut table, moody studio documentary lighting, 16:9, no text.
+
+[SCENE 16 - VIDEO 8s] (국밥 만 원·장바구니 물가 상승)
+Cinematic slow-motion close-up documentary shot of a steaming traditional Korean earthen pot of gukbap soup being placed onto a neighborhood restaurant table beside kimchi dishes, warm steam rising, realistic Korean diner, 16:9, no text.
+
+[SCENE 17 - IMAGE] (3가지 공통점 요약 - 비 내리는 서울 퇴근길)
+Photorealistic moody documentary shot of evening commuters in Seoul walking with umbrellas under warm streetlamp reflections on wet pavement, thoughtful atmospheric Korean city night, 16:9, no text.
+
+[SCENE 18 - IMAGE] (반전 - 여유로운 상위 10% 은퇴자)
+Photorealistic sunlit documentary portrait of a calm, smiling 60s Korean man in a neat casual cardigan reading a morning newspaper by a bright café window overlooking green trees in Seoul, peaceful confidence, 16:9, no text.
+
+[SCENE 19 - IMAGE] (원칙 1 - 선저축 후지출 자동화)
+Photorealistic close-up documentary shot of a 40s Korean person's hands neatly writing a monthly budget plan in a clean notebook beside a smartphone on a bright minimalist wooden desk, morning sunlight, 16:9, no text.
+
+[SCENE 20 - VIDEO 8s] (원칙 2 - 매달 현금 흐름 파이프라인)
+Cinematic slow-motion documentary shot of a smiling 60s Korean couple walking together along a sunny Han River park promenade with warm golden sunlight filtering through green trees, relaxed retirement vitality, 16:9, no text.
+
+[SCENE 21 - IMAGE] (다운사이징·주택연금 결단)
+Photorealistic warm shot of a 60s Korean couple sitting comfortably on a cozy sofa in a bright, clean, modest-sized sunlit Korean apartment living room, looking relieved and content over cups of tea, 16:9, no text.
+
+[SCENE 22 - IMAGE] (원칙 3 - 자녀 지원 상한선)
+Photorealistic documentary shot of a 60s Korean couple having a calm, sincere conversation at a kitchen table with their adult son, warm respectful expressions, natural home daylight, 16:9, no text.
+
+[SCENE 23 - IMAGE] (당당한 부모의 노후가 최고의 선물)
+Photorealistic heartwarming documentary shot of a healthy 60s Korean couple smiling brightly together at a scenic Korean seaside promenade on a clear autumn day, independent active retirement, 16:9, no text.
+
+[SCENE 24 - VIDEO 8s] (물가 이기는 분산 공부)
+Cinematic documentary shot of a 50s Korean man wearing glasses calmly reading a financial book and taking notes at a warm sunlit home study desk with a laptop nearby, focused self-improvement, 16:9, no text.
+
+[SCENE 25 - IMAGE] (돈이 머무는 그릇 - 황금빛 저수지/그릇 비유)
+Photorealistic symbolic still-life of a clean handcrafted ceramic bowl steadily catching clear trickling water under warm golden light, calm zen documentary metaphor for wealth retention, 16:9, no text.
+
+[SCENE 26 - IMAGE] (3가지 항목 돌아보기 - 저녁 창가의 사색)
+Photorealistic cinematic shot of a 50s Korean woman looking thoughtfully out a quiet apartment window at evening twilight over Seoul, holding a warm ceramic mug, calm reflection, 16:9, no text.
+
+[SCENE 27 - VIDEO 8s] (오늘 밤 10분 고정비 점검)
+Cinematic documentary shot of a 50s Korean couple sitting side by side at a warm wooden dining table at night, calmly reviewing bank statements and checking off items with a pen, hopeful determined mood, 16:9, no text.
+
+[SCENE 28 - IMAGE] (어느 나이든 늦지 않았다 - 떠오르는 서울 일출)
+Photorealistic sweeping wide shot of a golden sunrise breaking over Seoul's Namsan skyline and the Han River, warm morning rays illuminating the city, fresh beginning atmosphere, 16:9, no text.
+
+[SCENE 29 - IMAGE] (시청자 질문 - 따뜻한 차와 노트)
+Photorealistic cozy documentary shot of two warm cups of roasted barley tea and an open blank notebook with a fountain pen on a sunlit wooden table, inviting viewer reflection, 16:9, no text.
+
+[SCENE 30 - VIDEO 8s] (엔딩 인사 - 평온한 한강 노을)
+Cinematic slow-motion back-view shot of a peaceful 60s Korean couple strolling hand in hand along a golden-lit Han River park path at warm sunset, calm hopeful ending, photorealistic, 16:9, no text.
